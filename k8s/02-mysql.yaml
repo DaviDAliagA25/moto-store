@@ -1,0 +1,68 @@
+# La base se crea la primera vez con el script database/motostore.sql, que se carga antes como ConfigMap:
+#   kubectl create configmap motostore-sql --from-file=database/motostore.sql -n motostore
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-datos
+  namespace: motostore
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql
+  namespace: motostore
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: mysql }
+  template:
+    metadata:
+      labels: { app: mysql }
+    spec:
+      containers:
+        - name: mysql
+          image: mariadb:11
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MARIADB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: backend-secret, key: DB_PASSWORD }
+          volumeMounts:
+            - name: datos
+              mountPath: /var/lib/mysql
+            - name: sql
+              mountPath: /docker-entrypoint-initdb.d
+          readinessProbe:
+            exec:
+              command: ["healthcheck.sh", "--connect", "--innodb_initialized"]
+            initialDelaySeconds: 15
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+      volumes:
+        - name: datos
+          persistentVolumeClaim:
+            claimName: mysql-datos
+        - name: sql
+          configMap:
+            name: motostore-sql
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+  namespace: motostore
+spec:
+  selector: { app: mysql }
+  ports:
+    - port: 3306
+      targetPort: 3306
