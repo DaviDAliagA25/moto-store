@@ -13,6 +13,7 @@ export const config = {
     user: process.env.DB_USER ?? 'root',
     password: process.env.DB_PASSWORD ?? '', // XAMPP: root sin contraseña
     name: process.env.DB_NAME ?? 'motostore',
+    ssl: process.env.DB_SSL === 'true',
   },
   jwtSecret: process.env.JWT_SECRET ?? 'cambia-este-secreto-en-produccion',
   jwtExpiresSeconds: Number(process.env.JWT_EXPIRES_SECONDS ?? 7200),

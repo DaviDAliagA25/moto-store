@@ -21,6 +21,7 @@ import { AsistenteModule } from './asistente/asistente.module';
       password: config.db.password,
       database: config.db.name,
       charset: 'utf8mb4',
+      ssl: config.db.ssl ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined,
       extra: { decimalNumbers: true }, // DECIMAL llega como número y no como texto
       synchronize: false,
       retryAttempts: 5,
