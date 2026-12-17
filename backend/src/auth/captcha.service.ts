@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { randomInt, randomUUID } from 'crypto';
 
-const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sin 0/O ni 1/I para evitar confusiones
+const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; 
 const VIDA_MS = 3 * 60 * 1000;
 
 /** CAPTCHA propio: genera una imagen SVG con texto distorsionado y valida la respuesta una sola vez. */
